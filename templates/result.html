@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Diagnosis | AgriShield</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+
+:root{
+--status-color: {{ '#00ff88' if 'Healthy' in disease else '#ff4757' }};
+--bg:#060912;
+--glass:rgba(255,255,255,0.05);
+}
+
+body{
+font-family:'Poppins',sans-serif;
+background:var(--bg);
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+margin:0;
+padding:20px;
+}
+
+.result-card{
+background:var(--glass);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,0.1);
+width:100%;
+max-width:700px;
+border-radius:35px;
+padding:40px;
+text-align:center;
+box-shadow:0 20px 60px rgba(0,0,0,0.6);
+}
+
+.status-badge{
+display:inline-block;
+padding:8px 20px;
+border-radius:50px;
+background:rgba(255,255,255,0.1);
+color:var(--status-color);
+font-weight:700;
+font-size:0.8rem;
+letter-spacing:2px;
+margin-bottom:20px;
+border:1px solid var(--status-color);
+}
+
+.progress-bar{
+height:12px;
+background:rgba(255,255,255,0.1);
+border-radius:10px;
+overflow:hidden;
+margin:15px auto;
+width:80%;
+}
+
+.progress-fill{
+height:100%;
+width:{{conf}}%;
+background:var(--status-color);
+}
+
+.info-grid{
+text-align:left;
+margin-top:30px;
+display:grid;
+gap:20px;
+}
+
+.info-box{
+background:rgba(255,255,255,0.03);
+padding:20px;
+border-radius:20px;
+border-left:4px solid var(--status-color);
+}
+
+.chart{
+margin-top:30px;
+text-align:left;
+}
+
+.chart-bar{
+height:10px;
+background:rgba(255,255,255,0.1);
+border-radius:10px;
+overflow:hidden;
+margin-bottom:12px;
+}
+
+.chart-fill{
+height:100%;
+background:var(--status-color);
+}
+
+.btn{
+display:inline-block;
+margin-top:30px;
+padding:15px 35px;
+background:white;
+color:#060912;
+text-decoration:none;
+border-radius:15px;
+font-weight:700;
+}
+
+.voice-btn{
+margin-top:20px;
+background:var(--status-color);
+color:#060912;
+border:none;
+padding:12px 25px;
+border-radius:10px;
+cursor:pointer;
+}
+
+.ai-box{
+margin-top:40px;
+}
+
+.ai-box input{
+width:65%;
+padding:10px;
+border-radius:8px;
+border:none;
+}
+
+.ai-box button{
+padding:10px 20px;
+border:none;
+border-radius:8px;
+background:#00ff88;
+margin-left:10px;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="result-card">
+
+<div class="status-badge">
+<i class="fas {{ 'fa-check-circle' if 'Healthy' in disease else 'fa-exclamation-triangle' }}"></i>
+{{ 'Clear' if 'Healthy' in disease else 'Action Required' }}
+</div>
+
+<h1>🌿 Detected Disease: {{disease}}</h1>
+<p style="font-weight:700;font-size:1.2rem;color:var(--status-color)">
+{{conf}}% Confidences
+</p>
+
+<div class="progress-bar">
+<div class="progress-fill"></div>
+</div>
+
+<!-- Plant Health -->
+
+<div class="info-box">
+<h4>🌿 Plant Health Score</h4>
+<p>{{health_score}}% overall plant health</p>
+</div>
+
+<!-- Recovery Prediction -->
+
+<div class="info-box">
+<h4>🔮 Recovery Prediction</h4>
+<p>{{recovery}}% — {{recovery_status}}</p>
+</div>
+
+<div class="info-box">
+
+<h4>📉 Estimated Crop Loss Risk</h4>
+
+<p>{{crop_loss_risk}}% — {{loss_status}}</p>
+
+</div>
+<div class="info-grid">
+
+<div class="info-box">
+<h4>🧬 Diagnosis Details</h4>
+<p>{{desc}}</p>
+</div>
+
+<div class="info-box">
+<h4>🛠 Recommended Treatment</h4>
+<p>{{solution}}</p>
+</div>
+
+<div class="info-box">
+<h4>🌱 Fertilizer Recommendation</h4>
+<p>{{fertilizer}}</p>
+</div>
+
+</div>
+
+{% if probs %}
+
+<div class="chart">
+
+<h3>Top Disease Probabilities</h3>
+
+{% for name, prob in probs.items() %}
+
+<div style="display:flex;justify-content:space-between">
+<span>{{name}}</span>
+<span>{{prob}}%</span>
+</div>
+
+<div class="chart-bar">
+<div class="chart-fill" style="width:{{prob}}%"></div>
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endif %}
+
+<br>
+
+<a href="/" class="btn">New Scan</a>
+
+<br>
+
+<a href="/dashboard" style="display:block;margin-top:15px;color:#aaa">
+View Farm Dashboard →
+</a>
+
+<div class="info-box">
+
+<h4>🤖 AI Farm Insights</h4>
+
+<p>
+
+• Early disease detection prevents up to 40% crop loss<br>
+• Apply treatment within 3 days<br>
+• Monitor humidity to reduce fungal infections
+
+</p>
+
+</div>
+
+<!-- AI Assistant -->
+
+<div class="ai-box">
+
+<h3>Ask AI Farming Assistant</h3>
+
+<input id="question" placeholder="Ask about fertilizer or prevention">
+
+<button onclick="askAI()">Ask</button>
+
+<p id="answer" style="margin-top:15px;color:#aaa"></p>
+
+</div>
+
+</div>
+
+<script>
+
+
+async function askAI(){
+
+const question=document.getElementById("question").value
+
+const disease="{{disease}}"
+
+const response=await fetch("/ask",{
+method:"POST",
+headers:{"Content-Type":"application/x-www-form-urlencoded"},
+body:`question=${question}&disease=${disease}`
+})
+
+const data=await response.json()
+
+document.getElementById("answer").innerText=data.answer
+
+}
+
+</script>
+
+</body>
+</html>ss

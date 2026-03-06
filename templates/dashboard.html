@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AgriShield | Farm Intelligence Dashboard</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+:root{
+--primary:#00ff88;
+--danger:#ff4757;
+--warning:#ffa502;
+--bg:#060912;
+--glass:rgba(255,255,255,0.05);
+--border:rgba(255,255,255,0.1);
+}
+
+body{
+font-family:'Poppins',sans-serif;
+background:var(--bg);
+color:white;
+margin:0;
+padding:40px 20px;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:40px;
+}
+
+.logo{
+font-size:1.5rem;
+font-weight:800;
+color:var(--primary);
+}
+
+.btn-home{
+color:white;
+text-decoration:none;
+opacity:0.7;
+}
+
+.btn-home:hover{
+color:var(--primary);
+}
+
+/* Weather */
+
+.weather-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:20px;
+margin-bottom:40px;
+}
+
+.weather-card{
+background:var(--glass);
+padding:25px;
+border-radius:24px;
+border:1px solid var(--border);
+text-align:center;
+}
+
+.weather-card i{
+font-size:2rem;
+color:var(--primary);
+margin-bottom:10px;
+}
+
+/* Risk */
+
+.risk-box{
+background:var(--glass);
+border-radius:30px;
+padding:30px;
+border:1px solid var(--border);
+margin-bottom:40px;
+text-align:center;
+}
+
+.risk-index{
+font-size:2.5rem;
+font-weight:bold;
+color:var(--warning);
+}
+
+/* Market */
+
+.market-section{
+background:var(--glass);
+border-radius:30px;
+padding:30px;
+border:1px solid var(--border);
+margin-bottom:40px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th{
+text-align:left;
+padding:15px;
+opacity:0.4;
+font-size:0.8rem;
+border-bottom:1px solid var(--border);
+}
+
+td{
+padding:20px 15px;
+border-bottom:1px solid var(--border);
+}
+
+.trend-up{color:#00ff88;font-weight:bold}
+.trend-down{color:#ff4757;font-weight:bold}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+
+<div class="logo">
+<i class="fas fa-leaf"></i> AGRISHIELD DASHBOARD
+</div>
+
+<a href="/" class="btn-home">
+<i class="fas fa-arrow-left"></i> Back to Scanner
+</a>
+
+</header>
+
+<!-- Weather -->
+
+<div class="weather-grid">
+
+<div class="weather-card">
+<i class="fas fa-thermometer-half"></i>
+<h3>{{weather.temperature}}°C</h3>
+<p>Temperature</p>
+</div>
+
+<div class="weather-card">
+<i class="fas fa-tint"></i>
+<h3>{{weather.humidity}}%</h3>
+<p>Humidity</p>
+</div>
+
+</div>
+
+<!-- Risk Index -->
+
+<div class="risk-box">
+
+<h2>Farm Disease Risk Index</h2>
+
+<div class="risk-index">
+{{risk_index}}
+</div>
+
+<p>{{risk_status}}</p>
+
+</div>
+
+<!-- Mandi Prices -->
+
+<div class="market-section">
+
+<h2>Mandi Market Intelligence</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>CROP</th>
+<th>PRICE (₹)</th>
+<th>TREND</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for crop, data in mandi.items() %}
+
+<tr>
+
+<td>{{crop}}</td>
+
+<td>₹ {{data.price}}</td>
+
+<td class="{{ 'trend-up' if data.price % 2 == 0 else 'trend-down' }}">
+<i class="fas {{ 'fa-arrow-up' if data.price % 2 == 0 else 'fa-arrow-down' }}"></i>
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+<!-- Market Graph -->
+
+<div class="market-section">
+
+<h2>Market Price Trends</h2>
+
+<canvas id="priceChart"></canvas>
+
+</div>
+
+</div>
+
+<script>
+
+const ctx = document.getElementById('priceChart');
+
+new Chart(ctx, {
+type: 'bar',
+data: {
+labels: [{% for crop in mandi %}"{{crop}}",{% endfor %}],
+datasets: [{
+label: 'Price ₹',
+data: [{% for crop,data in mandi.items() %}{{data.price}},{% endfor %}],
+borderWidth: 1
+}]
+},
+options:{
+plugins:{
+legend:{labels:{color:"white"}}
+},
+scales:{
+x:{ticks:{color:"white"}},
+y:{ticks:{color:"white"}}
+}
+}
+});
+
+</script>
+
+</body>
+</html>
